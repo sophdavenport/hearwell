@@ -1,8 +1,8 @@
 /* HearWell prototype.
 Never place a Supabase service-role key in browser code. */
 
-const SUPABASE_URL = "YOUR_SUPABASE_URL";
-const SUPABASE_ANON_KEY = "YOUR_SUPABASE_ANON_OR_PUBLISHABLE_KEY";
+const SUPABASE_URL = "https://snuktfammdnferqkjlcb.supabase.co";
+const SUPABASE_ANON_KEY = "sb_publishable_86VQ64PGjQQwOBFuqk8F7Q_-JuzxVCF";
 
 const db = (window.supabase &&
 SUPABASE_URL.startsWith("https://") &&
