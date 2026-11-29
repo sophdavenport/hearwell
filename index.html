@@ -3,526 +3,286 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#f3f8fc">
-<meta name="description" content="HearWell — Your health. Your story.">
-
-<title>HearWell</title>
-
+<meta name="theme-color" content="#f5f9fc">
+<title>HearWell — Your Health, Your Notes</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="first.css">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
-
 <body>
-
-<!-- SIGN IN SCREEN -->
-<div id="authScreen" class="auth-wrap">
-<section class="auth-card">
-
-<div class="brand brand-large">
-<span class="brand-mark">≈</span>
-<span>HearWell</span>
-</div>
-
-<p class="tagline">Your health. Your story.</p>
-
-<h1 id="authTitle">Welcome to HearWell</h1>
-<p class="muted">A calmer way to keep track of your health journey.</p>
-
-<form id="authForm">
-
-<label for="email">Email address</label>
-<input
-id="email"
-type="email"
-autocomplete="email"
-required
-placeholder="you@example.com"
->
-
-<label for="password">Password</label>
-<input
-id="password"
-type="password"
-minlength="8"
-autocomplete="current-password"
-required
-placeholder="At least 8 characters"
->
-
-<button id="authSubmit" class="button primary full" type="submit">
-Sign in
-</button>
-
-</form>
-
-<p id="authMessage" class="message" role="status"></p>
-
-<button id="toggleAuth" class="text-button" type="button">
-New to HearWell? Create an account
-</button>
-
-<p class="tiny muted">
-HearWell is an organizational tool, not a medical diagnosis or emergency service.
-</p>
-
-</section>
-</div>
-
-
-<!-- MAIN APPLICATION -->
-<div id="appShell" class="app-shell hidden">
-
+<div class="app-shell">
 <header class="topbar">
-
-<a class="brand" href="#" data-page="home">
-<span class="brand-mark">≈</span>
-<span>HearWell</span>
+<a class="brand" href="#" aria-label="HearWell home">
+<span class="logo">≈</span><span>HearWell</span>
 </a>
-
-<div class="topbar-actions">
-<span id="userEmail" class="user-email"></span>
-
-<button id="signOut" class="icon-button" type="button" aria-label="Sign out">
-↗
-</button>
+<div class="topbar-right">
+<span id="connectionStatus" class="status">Not signed in</span>
+<button id="logoutBtn" class="ghost hidden">Sign out</button>
 </div>
-
 </header>
 
-
-<main class="main-content">
-
-<!-- HOME -->
-<section id="page-home" class="page active">
-
-<div class="welcome-panel">
-<p class="eyebrow">YOUR PERSONAL HEALTH JOURNAL</p>
-
-<h1>Welcome back.</h1>
-
-<p>
-Take things one day at a time.
-Your health story belongs to you.
-</p>
+<main>
+<section id="authView" class="auth-card">
+<div class="welcome">
+<div class="logo large">≈</div>
+<p class="eyebrow">A simple health awareness experience</p>
+<h1>Get to know your health.</h1>
+<p class="muted">A gentle space to keep track of symptoms, patterns, and daily experiences.</p>
 </div>
 
-<div class="section-heading">
-<div>
-<p class="eyebrow">YOUR SPACE</p>
-<h2>What would you like to record?</h2>
-</div>
+<div class="auth-tabs">
+<button id="loginTab" class="tab active">Log in</button>
+<button id="signupTab" class="tab">Create account</button>
 </div>
 
-<div class="feature-grid">
-
-<button class="feature-card" data-page="pain">
-<span class="feature-icon">♡</span>
-<strong>Track pain</strong>
-<small>Record levels, locations and notes</small>
-</button>
-
-<button class="feature-card" data-page="conditions">
-<span class="feature-icon">✿</span>
-<strong>My conditions</strong>
-<small>Keep your health history together</small>
-</button>
-
-<button class="feature-card" data-page="journal">
-<span class="feature-icon">▤</span>
-<strong>Symptom journal</strong>
-<small>Keep a record of how you feel</small>
-</button>
-
-<button class="feature-card" data-page="medications">
-<span class="feature-icon">＋</span>
-<strong>Medications</strong>
-<small>Organize your medication list</small>
-</button>
-
-<button class="feature-card" data-page="insights">
-<span class="feature-icon">▥</span>
-<strong>Health insights</strong>
-<small>Review your saved entries</small>
-</button>
-
-</div>
-
-
-<section class="glance-card">
-
-<div class="section-heading compact">
-<div>
-<p class="eyebrow">YOUR JOURNAL</p>
-<h2>Health at a glance</h2>
-</div>
-
-<span class="soft-icon">✧</span>
-</div>
-
-<div class="stats-grid">
-
-<div>
-<span class="stat-label">Entries saved</span>
-<strong id="entryCount">0</strong>
-</div>
-
-<div>
-<span class="stat-label">Latest entry</span>
-<strong id="latestEntry">Not yet</strong>
-</div>
-
-<div>
-<span class="stat-label">Conditions</span>
-<strong id="conditionCount">0</strong>
-</div>
-
-</div>
-
-</section>
-
-
-<section class="support-banner">
-<div>
-<strong>Your health journey matters.</strong>
-<p>
-Small notes today can help you prepare for conversations
-with your care team.
-</p>
-</div>
-
-<span class="leaf-art">✿</span>
-</section>
-
-</section>
-
-
-<!-- PAIN TRACKER -->
-<section id="page-pain" class="page">
-
-<div class="page-heading">
-<p class="eyebrow">PAIN JOURNAL</p>
-<h1>Track pain</h1>
-<p class="muted">
-Record what you notice. There are no right or wrong answers.
-</p>
-</div>
-
-<form id="painForm" class="panel form-panel">
-
-<label for="painLevel">
-Pain level: <strong id="painLevelValue">0</strong> / 10
+<form id="loginForm" class="form-stack">
+<label>Email
+<input type="email" id="loginEmail" autocomplete="email" required>
 </label>
-
-<input id="painLevel" type="range" min="0" max="10" value="0">
-
-<label for="painLocation">Where did you feel it?</label>
-<input id="painLocation" maxlength="100" placeholder="For example: lower back">
-
-<label for="painType">How would you describe it?</label>
-
-<select id="painType">
-<option value="">Choose if helpful</option>
-<option>Aching</option>
-<option>Sharp</option>
-<option>Burning</option>
-<option>Throbbing</option>
-<option>Pressure</option>
-<option>Other</option>
-</select>
-
-<label for="painNotes">Additional notes</label>
-
-<textarea
-id="painNotes"
-rows="4"
-maxlength="2000"
-placeholder="What was happening? How did it affect your day?"
-></textarea>
-
-<button class="button primary full" type="submit">
-Save pain entry
-</button>
-
+<label>Password
+<input type="password" id="loginPassword" autocomplete="current-password" required>
+</label>
+<button class="primary" type="submit">Log in</button>
+<p id="loginMsg" class="form-message"></p>
 </form>
 
+<form id="signupForm" class="form-stack hidden">
+<label>Email
+<input type="email" id="signupEmail" autocomplete="email" required>
+</label>
+
+<label>Password <span class="hint">(at least 8 characters)</span>
+<input type="password" id="signupPassword" autocomplete="new-password" minlength="8" required>
+</label>
+
+<label>Age
+<input type="number" id="signupAge" min="13" max="120" required placeholder="Age">
+</label>
+
+<label>Gender <span class="hint">(optional)</span>
+<select id="signupGender">
+<option value="">Prefer not to say</option>
+<option>Female</option>
+<option>Male</option>
+<option>Nonbinary</option>
+<option>Another identity</option>
+<option>Prefer not to say</option>
+</select>
+</label>
+
+<label>Gender identity, if you'd like to specify
+<input id="genderOther" type="text" maxlength="60" placeholder="Optional">
+</label>
+
+<fieldset class="condition-fieldset">
+<legend>Chronic conditions you want to track <span class="hint">— select any</span></legend>
+
+<div class="condition-group">
+<h4>Autoimmune / inflammatory</h4>
+<div id="autoimmuneOptions" class="check-grid"></div>
+</div>
+
+<div class="condition-group">
+<h4>Other chronic conditions</h4>
+<div id="chronicOptions" class="check-grid"></div>
+</div>
+
+<label class="custom-condition">
+Add another condition
+<input id="customConditions" placeholder="Separate multiple with commas" maxlength="300">
+</label>
+</fieldset>
+
+<div class="consent-box">
+<h3>Before creating your account</h3>
+<p>HearWell is a personal tracking tool, not a medical service. It does not diagnose, treat, or replace medical care. Do not use it for emergencies.</p>
+
+<label class="consent">
+<input type="checkbox" id="privacyConsent" required>
+<span>I have read the <button type="button" class="inline-link" data-legal="privacy">Privacy Policy</button>.</span>
+</label>
+
+<label class="consent">
+<input type="checkbox" id="termsConsent" required>
+<span>I agree to the <button type="button" class="inline-link" data-legal="terms">Terms of Use and Medical Disclaimer</button>.</span>
+</label>
+
+<p class="small-note">
+This prototype is not a substitute for legal review. Avoid entering identifying details or sensitive health information until the app's privacy and security setup has been reviewed.
+</p>
+</div>
+
+<button class="primary" type="submit">Create my account</button>
+<p id="signupMsg" class="form-message"></p>
+</form>
+
+<div class="auth-footer">
+<button class="inline-link" data-legal="privacy">Privacy</button>
+<span>·</span>
+<button class="inline-link" data-legal="terms">Terms & disclaimer</button>
+</div>
 </section>
 
+<section id="dashboardView" class="hidden">
+<div class="hero-row">
+<div>
+<p class="eyebrow">YOUR PERSONAL SPACE</p>
+<h1 id="greeting">Welcome to HearWell</h1>
+<p class="muted">Small notes can help you notice patterns over time.</p>
+</div>
+<button id="profileBtn" class="secondary">My profile</button>
+</div>
 
-<!-- SYMPTOM JOURNAL -->
-<section id="page-journal" class="page">
-
-<div class="page-heading">
+<div class="dashboard-grid">
+<section class="panel">
+<div class="panel-heading">
+<div>
 <p class="eyebrow">DAILY CHECK-IN</p>
-<h1>Symptom journal</h1>
-<p class="muted">
-Make a note of symptoms and how they affect everyday life.
-</p>
+<h2>How are you today?</h2>
+</div>
 </div>
 
-<form id="symptomForm" class="panel form-panel">
-
-<label for="symptomName">Symptom</label>
-
-<input
-id="symptomName"
-maxlength="120"
-required
-placeholder="For example: fatigue"
->
-
-<label for="symptomSeverity">
-How much did it affect you?
-<strong id="severityValue">3</strong> / 10
+<form id="entryForm" class="form-stack">
+<label>Date
+<input id="entryDate" type="date" required>
 </label>
 
-<input id="symptomSeverity" type="range" min="0" max="10" value="3">
+<label>Pain level <span id="painLabel" class="scale-label">0 / 10</span>
+<input id="painLevel" type="range" min="0" max="10" value="0">
+</label>
 
-<label for="symptomWhen">When did you notice it?</label>
+<label>Energy level <span id="energyLabel" class="scale-label">5 / 10</span>
+<input id="energyLevel" type="range" min="0" max="10" value="5">
+</label>
 
-<select id="symptomWhen">
-<option>Today</option>
-<option>This morning</option>
-<option>This afternoon</option>
-<option>This evening</option>
-<option>Ongoing</option>
-</select>
+<label>Symptoms
+<textarea id="symptoms" rows="3" placeholder="What have you noticed today?"></textarea>
+</label>
 
-<label for="symptomNotes">Notes</label>
+<label>Medications or treatments noted
+<textarea id="medications" rows="2" placeholder="Optional notes only"></textarea>
+</label>
 
-<textarea
-id="symptomNotes"
-rows="4"
-maxlength="2000"
-placeholder="Add anything you want to remember."
-></textarea>
+<label>Additional notes
+<textarea id="notes" rows="3" placeholder="Anything else you want to remember?"></textarea>
+</label>
 
-<button class="button primary full" type="submit">
-Save symptom
-</button>
-
+<button class="primary" type="submit">Save check-in</button>
+<p id="entryMsg" class="form-message"></p>
 </form>
-
 </section>
 
-
-<!-- CONDITIONS -->
-<section id="page-conditions" class="page">
-
-<div class="page-heading">
-<p class="eyebrow">YOUR HEALTH HISTORY</p>
-<h1>My conditions</h1>
-<p class="muted">
-Keep a personal list of diagnosed conditions or health concerns
-you want to remember.
-</p>
-</div>
-
-<form id="conditionForm" class="panel form-panel">
-
-<label for="conditionName">Condition or health concern</label>
-
-<input
-id="conditionName"
-maxlength="140"
-required
-placeholder="Condition name"
->
-
-<label for="conditionSince">When did it begin or get diagnosed?</label>
-
-<input
-id="conditionSince"
-maxlength="100"
-placeholder="Optional"
->
-
-<label for="conditionNotes">Notes</label>
-
-<textarea
-id="conditionNotes"
-rows="4"
-maxlength="2000"
-placeholder="Questions, details or notes you want to remember"
-></textarea>
-
-<button class="button primary full" type="submit">
-Save condition
-</button>
-
-</form>
-
-<div id="conditionList" class="entry-list"></div>
-
+<section class="panel">
+<p class="eyebrow">YOUR PROFILE</p>
+<h2>Health profile</h2>
+<div id="profileSummary" class="profile-summary"></div>
+<button id="editConditionsBtn" class="secondary full">Edit conditions</button>
 </section>
-
-
-<!-- MEDICATIONS -->
-<section id="page-medications" class="page">
-
-<div class="page-heading">
-<p class="eyebrow">PERSONAL ORGANIZER</p>
-<h1>Medications</h1>
-<p class="muted">
-Keep a personal medication list. Follow your prescriber's directions.
-</p>
 </div>
 
-<form id="medicationForm" class="panel form-panel">
-
-<label for="medName">Medication name</label>
-
-<input id="medName" maxlength="120" required placeholder="Medication name">
-
-<label for="medDose">Prescribed dose</label>
-
-<input id="medDose" maxlength="120" placeholder="As written on your label">
-
-<label for="medSchedule">Schedule notes</label>
-
-<input id="medSchedule" maxlength="200" placeholder="For example: morning">
-
-<label for="medNotes">Notes</label>
-
-<textarea id="medNotes" rows="3" maxlength="1000"></textarea>
-
-<button class="button primary full" type="submit">
-Save medication
-</button>
-
-</form>
-
-<div id="medicationList" class="entry-list"></div>
-
-</section>
-
-
-<!-- HEALTH INSIGHTS -->
-<section id="page-insights" class="page">
-
-<div class="page-heading">
-<p class="eyebrow">YOUR HISTORY</p>
-<h1>Health insights</h1>
-<p class="muted">
-Review the information you have chosen to record.
-</p>
-</div>
-
-<div class="stats-grid panel">
-
+<section class="panel history-panel">
+<div class="panel-heading">
 <div>
-<span class="stat-label">Pain entries</span>
-<strong id="painCount">0</strong>
+<p class="eyebrow">YOUR NOTES</p>
+<h2>Recent check-ins</h2>
 </div>
-
-<div>
-<span class="stat-label">Symptom entries</span>
-<strong id="symptomCount">0</strong>
+<div class="button-row">
+<button id="exportBtn" class="secondary">Export data</button>
+<button id="refreshBtn" class="ghost">Refresh</button>
 </div>
-
-<div>
-<span class="stat-label">Medication items</span>
-<strong id="medCount">0</strong>
 </div>
-
+<div id="entriesList" class="entries-list">
+<p class="muted">Your check-ins will appear here.</p>
 </div>
-
-<div id="recentEntries" class="entry-list"></div>
-
-<p class="notice">
-HearWell organizes information you enter. It does not diagnose
-conditions or replace advice from a qualified healthcare professional.
-</p>
-
 </section>
 
-
-<!-- PROFILE -->
-<section id="page-profile" class="page">
-
-<div class="page-heading">
-<p class="eyebrow">YOUR ACCOUNT</p>
-<h1>Profile</h1>
+<section class="panel privacy-panel">
+<p class="eyebrow">PRIVACY & SAFETY</p>
+<h2>Your information</h2>
+<p class="muted">Review the policies or manage your account.</p>
+<div class="button-row wrap">
+<button class="secondary" data-legal="privacy">Privacy Policy</button>
+<button class="secondary" data-legal="terms">Terms & disclaimer</button>
+<button id="deleteAccountBtn" class="danger">Delete account & data</button>
 </div>
-
-<div class="panel profile-panel">
-<span class="avatar">♡</span>
-
-<div>
-<strong id="profileEmail"></strong>
-<p class="muted">HearWell account</p>
-</div>
-</div>
-
-<div class="panel">
-<h2>Your health journal</h2>
-<p class="muted">
-Your entries are saved to your account when connected to Supabase.
-You can export a copy whenever you want.
-</p>
-</div>
-
-<div class="panel">
-<h2>Your data</h2>
-
-<p class="muted">
-Export your journal entries or delete them.
-Keep a separate copy of anything important.
-</p>
-
-<button id="exportData" class="button secondary full" type="button">
-Export my entries
-</button>
-</div>
-
-<button id="deleteData" class="text-button danger" type="button">
-Delete my journal entries
-</button>
-
 </section>
-
+</section>
 </main>
 
-
-<!-- BOTTOM NAVIGATION -->
-<nav class="bottom-nav" aria-label="Main navigation">
-
-<button class="nav-item active" data-page="home">
-<span>⌂</span>
-<small>Home</small>
-</button>
-
-<button class="nav-item" data-page="pain">
-<span>♡</span>
-<small>Pain</small>
-</button>
-
-<button class="nav-item" data-page="journal">
-<span>▤</span>
-<small>Journal</small>
-</button>
-
-<button class="nav-item" data-page="insights">
-<span>▥</span>
-<small>History</small>
-</button>
-
-<button class="nav-item" data-page="profile">
-<span>○</span>
-<small>Profile</small>
-</button>
-
-</nav>
-
+<footer>
+<span>HearWell · A simple health awareness experience</span>
+<button data-legal="privacy" class="inline-link">Privacy</button>
+<button data-legal="terms" class="inline-link">Terms</button>
+</footer>
 </div>
 
+<div id="legalModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="legalTitle">
+<div class="modal-card">
+<button id="closeLegal" class="modal-close" aria-label="Close">×</button>
+<h2 id="legalTitle"></h2>
+<div id="legalContent" class="legal-content"></div>
+<button id="legalDone" class="primary">Close</button>
+</div>
+</div>
 
-<div id="toast" class="toast" role="status" aria-live="polite"></div>
+<div id="profileModal" class="modal hidden" role="dialog" aria-modal="true">
+<div class="modal-card">
+<button id="closeProfile" class="modal-close" aria-label="Close">×</button>
+<h2>Edit health profile</h2>
 
+<label>Age
+<input id="profileAge" type="number" min="13" max="120">
+</label>
 
-<!-- SUPABASE -->
+<label>Gender
+<select id="profileGender">
+<option value="">Prefer not to say</option>
+<option>Female</option>
+<option>Male</option>
+<option>Nonbinary</option>
+<option>Another identity</option>
+<option>Prefer not to say</option>
+</select>
+</label>
 
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<label>Other gender description
+<input id="profileGenderOther" maxlength="60">
+</label>
+
+<fieldset class="condition-fieldset">
+<legend>Conditions</legend>
+<div class="condition-group">
+<h4>Autoimmune / inflammatory</h4>
+<div id="editAutoimmuneOptions" class="check-grid"></div>
+</div>
+<div class="condition-group">
+<h4>Other chronic conditions</h4>
+<div id="editChronicOptions" class="check-grid"></div>
+</div>
+<label class="custom-condition">Other conditions
+<input id="editCustomConditions" maxlength="300">
+</label>
+</fieldset>
+
+<button id="saveProfileBtn" class="primary">Save profile</button>
+<p id="profileMsg" class="form-message"></p>
+</div>
+</div>
+
+<div id="confirmModal" class="modal hidden" role="dialog" aria-modal="true">
+<div class="modal-card">
+<h2>Delete your account?</h2>
+<p>This will attempt to delete your account and associated HearWell records. This action cannot be undone. If the deletion process fails, contact the app administrator instead of assuming your data was deleted.</p>
+<div class="button-row">
+<button id="cancelDelete" class="secondary">Cancel</button>
+<button id="confirmDelete" class="danger">Delete permanently</button>
+</div>
+<p id="deleteMsg" class="form-message"></p>
+</div>
+</div>
 
 <script src="first.js"></script>
-
 </body>
 </html>
