@@ -3,7 +3,7 @@
 // ==========================================
 
 // KEEP YOUR EXISTING SUPABASE CREDENTIALS
-const SUPABASE_URL = "https://snuktfammdnferqkjlcb.supabase.co/rest/v1/";
+const SUPABASE_URL = "https://snuktfammdnferqkjlcb.supabase.co";
 const SUPABASE_ANON_KEY = "sb_publishable_86VQ64PGjQQwOBFuqk8F7Q_-JuzxVCF";
 
 const { createClient } = supabase;
