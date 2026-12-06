@@ -1,621 +1,1148 @@
-/* HearWell prototype.
-Never place a Supabase service-role key in browser code. */
+// ==========================================
+// HEARWELL — MAIN JAVASCRIPT
+// ==========================================
 
-const SUPABASE_URL = "https://snuktfammdnferqkjlcb.supabase.co";
-const SUPABASE_ANON_KEY = "sb_publishable_86VQ64PGjQQwOBFuqk8F7Q_-JuzxVCF";
+// KEEP YOUR EXISTING SUPABASE CREDENTIALS
+const SUPABASE_URL = "YOUR_EXISTING_SUPABASE_URL";
+const SUPABASE_ANON_KEY = "YOUR_EXISTING_SUPABASE_PUBLISHABLE_KEY";
 
-const db = (window.supabase &&
-SUPABASE_URL.startsWith("https://") &&
-!SUPABASE_ANON_KEY.includes("YOUR_"))
-? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
-: null;
+const { createClient } = supabase;
 
-const AUTOIMMUNE = [
-"Lupus (SLE)",
+const db = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+// ==========================================
+// CONDITIONS
+// ==========================================
+
+const autoimmuneConditions = [
 "Rheumatoid arthritis",
-"Psoriatic arthritis",
-"Multiple sclerosis (MS)",
-"Hashimoto's thyroiditis",
+"Lupus",
+"Multiple sclerosis",
+"Hashimoto's disease",
 "Graves' disease",
-"Type 1 diabetes",
-"Sjögren's disease",
+"Psoriasis",
+"Psoriatic arthritis",
 "Crohn's disease",
 "Ulcerative colitis",
-"Celiac disease",
+"Type 1 diabetes",
 "Ankylosing spondylitis",
-"Myasthenia gravis",
 "Other autoimmune condition"
 ];
 
-const CHRONIC = [
-"Chronic pain",
+const chronicConditions = [
 "Fibromyalgia",
 "POTS",
 "Dysautonomia",
-"Ehlers-Danlos syndrome (EDS)",
-"Chronic migraine",
-"ME/CFS",
-"Asthma",
+"Chronic fatigue syndrome",
 "Endometriosis",
-"Epilepsy",
-"IBS",
-"Chronic kidney disease",
+"PCOS",
+"Migraine",
+"Chronic pain",
+"Asthma",
+"Ehlers-Danlos syndrome",
+"Arthritis",
 "Other chronic condition"
 ];
 
-const PRIVACY_TEXT = `
-<h3>HearWell Privacy Policy — Draft</h3>
-<p><strong>Last updated: November 29, 2026.</strong>
-This draft is not legal advice or a compliance guarantee.
-It must be reviewed and adapted before the app is offered to real users.</p>
+const conditionInformation = {
+"Rheumatoid arthritis":
+"Rheumatoid arthritis is an autoimmune condition that can cause inflammation in the joints. It may involve joint pain, stiffness, and swelling.",
 
-<h3>Information the prototype may collect</h3>
-<p>HearWell may collect account email, age, optional gender details,
-selected conditions, check-in dates, pain and energy ratings,
-symptom descriptions, medication/treatment notes, and other
-notes users choose to enter.</p>
+"Lupus":
+"Lupus is a chronic autoimmune disease that can affect different parts of the body, including the joints, skin, kidneys, and other organs.",
 
-<h3>How information may be used</h3>
-<p>Information is intended to support personal tracking, display
-saved check-ins, and personalize the app. Do not use health data
-for advertising or sell it. This prototype does not include analytics
-or ad integrations by design, but hosting and service providers
-may process technical data.</p>
+"Multiple sclerosis":
+"Multiple sclerosis is a condition involving the central nervous system. It can affect communication between the brain and the rest of the body.",
 
-<h3>Storage and service providers</h3>
-<p>Account and tracker records may be stored using Supabase.
-Supabase and website hosting providers may process information
-as service providers. The operator must configure access controls,
-retention, backups, and security appropriately. The app cannot
-promise absolute security.</p>
+"Hashimoto's disease":
+"Hashimoto's disease is an autoimmune condition affecting the thyroid. It can lead to an underactive thyroid.",
 
-<h3>Sharing</h3>
-<p>Do not share user health information except as disclosed in a
-complete policy, with appropriately authorized service providers,
-or where required by law. This prototype has not been independently
-audited.</p>
+"Graves' disease":
+"Graves' disease is an autoimmune condition that can cause the thyroid to become overactive.",
 
-<h3>Choices and deletion</h3>
-<p>Users can export check-in records and request account deletion
-from the app. Deletion depends on the database and account
-configuration being correct; backups or provider retention may
-mean deletion is not immediate from every system. Contact the
-app operator with privacy requests.</p>
+"Psoriasis":
+"Psoriasis is a chronic inflammatory condition that commonly affects the skin and can cause patches of irritation.",
 
-<h3>Children and teens</h3>
-<p>HearWell is not currently prepared for public use by children
-or teens. Age-specific consent, privacy, and legal requirements
-must be reviewed before allowing minors to use the service.
-Do not collect information from children under 13 through
-this prototype.</p>
+"Psoriatic arthritis":
+"Psoriatic arthritis is an inflammatory arthritis associated with psoriasis. It can affect joints and other areas.",
 
-<h3>Changes and contact</h3>
-<p>The operator should publish a contact address and update this
-policy whenever practices change. This draft contains no contact
-address yet; add a real, monitored contact method before launch.</p>
-`;
+"Crohn's disease":
+"Crohn's disease is a chronic inflammatory bowel disease that can affect different parts of the digestive tract.",
 
-const TERMS_TEXT = `
-<h3>HearWell Terms of Use & Medical Disclaimer — Draft</h3>
-<p><strong>Last updated: November 29, 2026.</strong>
-These are starter terms only and have not been reviewed by a lawyer.</p>
+"Ulcerative colitis":
+"Ulcerative colitis is a chronic inflammatory bowel disease affecting the lining of the large intestine.",
 
-<h3>Informational and tracking use only</h3>
-<p>HearWell is a personal health awareness and tracking tool.
-It is not a medical provider, does not provide diagnoses or
-treatment, and does not create a doctor-patient relationship.</p>
+"Type 1 diabetes":
+"Type 1 diabetes is an autoimmune condition in which the body does not produce enough insulin.",
 
-<h3>No medical advice or emergency use</h3>
-<p>Information in HearWell is not a substitute for professional
-medical advice, diagnosis, or treatment. Do not use HearWell to
-make medical decisions or to seek emergency help. For urgent
-or emergency concerns, contact appropriate local emergency
-services or a qualified clinician.</p>
+"Ankylosing spondylitis":
+"Ankylosing spondylitis is a type of inflammatory arthritis that primarily affects the spine.",
 
-<h3>User-entered information</h3>
-<p>Users are responsible for the information they choose to enter.
-Avoid entering information that is not needed for personal tracking.
-No guarantee is made that records will always be accurate,
-complete, available, or retained.</p>
+"Fibromyalgia":
+"Fibromyalgia is a chronic condition commonly associated with widespread pain, fatigue, and sleep difficulties.",
 
-<h3>Availability and limitations</h3>
-<p>The app is provided as a prototype and may be changed,
-interrupted, or discontinued. These terms do not limit rights
-that users have under applicable law.</p>
+"POTS":
+"Postural orthostatic tachycardia syndrome (POTS) is a form of autonomic dysfunction that affects how the body regulates heart rate when changing position.",
 
-<h3>Privacy</h3>
-<p>Use of HearWell is subject to its privacy policy. The privacy
-policy must accurately describe actual data practices and must
-be updated before launch.</p>
-`;
+"Dysautonomia":
+"Dysautonomia describes disorders affecting the autonomic nervous system, which helps regulate automatic body functions.",
 
-function $(id) {
-return document.getElementById(id);
+"Chronic fatigue syndrome":
+"Myalgic encephalomyelitis/chronic fatigue syndrome (ME/CFS) is a complex chronic illness associated with significant fatigue and other symptoms.",
+
+"Endometriosis":
+"Endometriosis is a chronic condition in which tissue similar to the uterine lining grows outside the uterus.",
+
+"PCOS":
+"Polycystic ovary syndrome (PCOS) is a hormonal condition that can affect menstrual cycles and other aspects of health.",
+
+"Migraine":
+"Migraine is a neurological condition that can cause recurring headaches and other symptoms.",
+
+"Chronic pain":
+"Chronic pain is pain that persists or recurs over an extended period. It can affect daily activities and quality of life.",
+
+"Asthma":
+"Asthma is a chronic condition affecting the airways and can cause breathing difficulties.",
+
+"Ehlers-Danlos syndrome":
+"Ehlers-Danlos syndromes are a group of connective tissue disorders. Different types can affect joints, skin, and other body systems.",
+
+"Arthritis":
+"Arthritis refers to conditions involving inflammation or damage in joints, often associated with pain and stiffness."
+};
+
+// ==========================================
+// APP STATE
+// ==========================================
+
+let currentUser = null;
+let currentProfile = null;
+let currentPage = "homePage";
+
+// ==========================================
+// ELEMENT HELPERS
+// ==========================================
+
+const $ = id => document.getElementById(id);
+
+function showMessage(id, message, type = "") {
+const element = $(id);
+if (!element) return;
+
+element.textContent = message;
+element.className = "form-message " + type;
 }
 
-function setMsg(id, msg, type = "") {
-const el = $(id);
-if (el) {
-el.textContent = msg;
-el.className = "form-message " + type;
-}
+function show(element) {
+element?.classList.remove("hidden");
 }
 
-function escapeHtml(s) {
-return String(s ?? "").replace(/[&<>"']/g, c => ({
+function hide(element) {
+element?.classList.add("hidden");
+}
+
+function escapeHTML(value) {
+return String(value ?? "").replace(/[&<>"']/g, character => ({
 "&": "&amp;",
 "<": "&lt;",
 ">": "&gt;",
 '"': "&quot;",
-"'": "&#39;"
-}[c]));
+"'": "&#039;"
+})[character]);
 }
 
-function renderCheckboxes(targetId, values, prefix, selected = []) {
-const target = $(targetId);
-if (!target) return;
-
-target.innerHTML = values.map(v =>
-`<label class="condition-check">
-<input type="checkbox" value="${escapeHtml(v)}" name="${prefix}">
-<span>${escapeHtml(v)}</span>
-</label>`
-).join("");
-
-target.querySelectorAll("input").forEach(c => {
-c.checked = selected.includes(c.value);
-});
+function today() {
+const date = new Date();
+const local = new Date(
+date.getTime() - date.getTimezoneOffset() * 60000
+);
+return local.toISOString().slice(0, 10);
 }
 
-function checked(prefix) {
-return [...document.querySelectorAll(
-`input[name="${prefix}"]:checked`
-)].map(x => x.value);
-}
+// ==========================================
+// AUTHENTICATION TABS
+// ==========================================
 
-function customList(s) {
-return s.split(",").map(x => x.trim()).filter(Boolean);
-}
+$("loginTab").addEventListener("click", () => {
+show($("loginForm"));
+hide($("signupForm"));
 
-function allConditions() {
-return [
-...checked("signupAuto"),
-...checked("signupChronic"),
-...customList($("customConditions").value)
-];
-}
-
-function setSelected(prefix, vals) {
-document.querySelectorAll(`input[name="${prefix}"]`)
-.forEach(c => c.checked = vals.includes(c.value));
-}
-
-function activeView(dashboard) {
-$("authView").classList.toggle("hidden", dashboard);
-$("dashboardView").classList.toggle("hidden", !dashboard);
-$("logoutBtn").classList.toggle("hidden", !dashboard);
-}
-
-function showSignup() {
-$("signupForm").classList.remove("hidden");
-$("loginForm").classList.add("hidden");
-$("signupTab").classList.add("active");
-$("loginTab").classList.remove("active");
-}
-
-function showLogin() {
-$("loginForm").classList.remove("hidden");
-$("signupForm").classList.add("hidden");
 $("loginTab").classList.add("active");
 $("signupTab").classList.remove("active");
-}
-
-function openLegal(kind) {
-$("legalTitle").textContent =
-kind === "privacy"
-? "Privacy Policy"
-: "Terms of Use & Medical Disclaimer";
-
-$("legalContent").innerHTML =
-kind === "privacy" ? PRIVACY_TEXT : TERMS_TEXT;
-
-$("legalModal").classList.remove("hidden");
-}
-
-function closeModal(id) {
-$(id).classList.add("hidden");
-}
-
-let currentUser = null;
-let currentProfile = null;
-let currentEntries = [];
-
-function dateNow() {
-return new Date().toISOString().slice(0, 10);
-}
-
-$("entryDate").value = dateNow();
-
-$("painLevel").addEventListener("input", () => {
-$("painLabel").textContent = $("painLevel").value + " / 10";
 });
 
-$("energyLevel").addEventListener("input", () => {
-$("energyLabel").textContent = $("energyLevel").value + " / 10";
+$("signupTab").addEventListener("click", () => {
+hide($("loginForm"));
+show($("signupForm"));
+
+$("signupTab").classList.add("active");
+$("loginTab").classList.remove("active");
 });
 
-renderCheckboxes("autoimmuneOptions", AUTOIMMUNE, "signupAuto");
-renderCheckboxes("chronicOptions", CHRONIC, "signupChronic");
-renderCheckboxes("editAutoimmuneOptions", AUTOIMMUNE, "editAuto");
-renderCheckboxes("editChronicOptions", CHRONIC, "editChronic");
+// ==========================================
+// CONDITION CHECKBOXES
+// ==========================================
 
-$("loginTab").onclick = showLogin;
-$("signupTab").onclick = showSignup;
+function createConditionCheckboxes(containerId, conditions, prefix) {
+const container = $(containerId);
+if (!container) return;
 
-document.querySelectorAll("[data-legal]").forEach(b => {
-b.addEventListener("click", () => openLegal(b.dataset.legal));
+container.innerHTML = "";
+
+conditions.forEach((condition, index) => {
+const label = document.createElement("label");
+label.className = "condition-check";
+
+const checkbox = document.createElement("input");
+checkbox.type = "checkbox";
+checkbox.value = condition;
+checkbox.name = prefix;
+checkbox.id = `${prefix}_${index}`;
+
+const text = document.createElement("span");
+text.textContent = condition;
+
+label.append(checkbox, text);
+container.appendChild(label);
 });
-
-$("closeLegal").onclick = () => closeModal("legalModal");
-$("legalDone").onclick = () => closeModal("legalModal");
-$("closeProfile").onclick = () => closeModal("profileModal");
-
-$("profileBtn").onclick = () => openProfile();
-$("editConditionsBtn").onclick = () => openProfile();
-
-function openProfile() {
-if (!currentProfile) return;
-
-$("profileAge").value = currentProfile.age ?? "";
-$("profileGender").value = currentProfile.gender ?? "";
-$("profileGenderOther").value = currentProfile.gender_other ?? "";
-
-const c = currentProfile.conditions || [];
-
-setSelected("editAuto", c.filter(x => AUTOIMMUNE.includes(x)));
-setSelected("editChronic", c.filter(x => CHRONIC.includes(x)));
-
-$("editCustomConditions").value = c.filter(
-x => !AUTOIMMUNE.includes(x) && !CHRONIC.includes(x)
-).join(", ");
-
-$("profileModal").classList.remove("hidden");
 }
 
-async function saveProfile() {
-const conditions = [
-...checked("editAuto"),
-...checked("editChronic"),
-...customList($("editCustomConditions").value)
-];
+function initializeConditionOptions() {
+createConditionCheckboxes(
+"autoimmuneOptions",
+autoimmuneConditions,
+"signupCondition"
+);
 
-const update = {
-age: Number($("profileAge").value) || null,
-gender: $("profileGender").value || null,
-gender_other: $("profileGenderOther").value.trim() || null,
-conditions
-};
+createConditionCheckboxes(
+"chronicOptions",
+chronicConditions,
+"signupCondition"
+);
 
-const { error } = await db.from("profiles")
-.update(update)
-.eq("id", currentUser.id);
+createConditionCheckboxes(
+"editAutoimmuneOptions",
+autoimmuneConditions,
+"editCondition"
+);
 
-if (error) {
-setMsg("profileMsg", "Could not save profile: " + error.message, "error");
+createConditionCheckboxes(
+"editChronicOptions",
+chronicConditions,
+"editCondition"
+);
+}
+
+function getCheckedConditions(prefix) {
+return Array.from(
+document.querySelectorAll(
+`input[name="${prefix}"]:checked`
+)
+).map(input => input.value);
+}
+
+function getCustomConditions(id) {
+return $(id).value
+.split(",")
+.map(value => value.trim())
+.filter(Boolean);
+}
+
+function getAllSelectedConditions(prefix, customId) {
+return [
+...new Set([
+...getCheckedConditions(prefix),
+...getCustomConditions(customId)
+])
+].slice(0, 30);
+}
+
+function setConditionCheckboxes(prefix, conditions) {
+document.querySelectorAll(
+`input[name="${prefix}"]`
+).forEach(input => {
+input.checked = conditions.includes(input.value);
+});
+}
+
+// ==========================================
+// SIGN UP
+// ==========================================
+
+$("signupForm").addEventListener("submit", async event => {
+event.preventDefault();
+
+const email = $("signupEmail").value.trim();
+const password = $("signupPassword").value;
+const age = Number($("signupAge").value);
+const gender = $("signupGender").value;
+const genderOther = $("genderOther").value.trim();
+
+if (!Number.isInteger(age) || age < 13 || age > 120) {
+showMessage(
+"signupMsg",
+"You must be at least 13 to create an account here. Under-13 accounts require a verified parent or guardian process.",
+"error"
+);
 return;
 }
 
-currentProfile = { ...currentProfile, ...update };
-renderProfile();
-setMsg("profileMsg", "Saved.", "success");
+if (password.length < 8) {
+showMessage(
+"signupMsg",
+"Please use a password with at least 8 characters.",
+"error"
+);
+return;
 }
 
-$("saveProfileBtn").onclick = saveProfile;
+if (!$("privacyConsent").checked ||
+!$("termsConsent").checked) {
+showMessage(
+"signupMsg",
+"Please read and accept the privacy policy and terms.",
+"error"
+);
+return;
+}
 
-async function fetchProfile() {
-const { data, error } = await db.from("profiles")
+const conditions = getAllSelectedConditions(
+"signupCondition",
+"customConditions"
+);
+
+const submitButton = $("signupSubmit");
+submitButton.disabled = true;
+submitButton.textContent = "Creating account...";
+
+try {
+const { data, error } = await db.auth.signUp({
+email,
+password,
+options: {
+data: {
+age,
+gender,
+gender_other: genderOther,
+conditions
+}
+}
+});
+
+if (error) throw error;
+
+if (data.session && data.user) {
+currentUser = data.user;
+
+await saveProfile({
+age,
+gender,
+gender_other: genderOther,
+conditions
+});
+
+await loadDashboard();
+
+showMessage(
+"signupMsg",
+"Your account was created!",
+"success"
+);
+} else {
+showMessage(
+"signupMsg",
+"Account created! Please check your email for the confirmation link. After confirming, log in.",
+"success"
+);
+}
+
+} catch (error) {
+console.error(error);
+
+showMessage(
+"signupMsg",
+error.message || "Unable to create your account.",
+"error"
+);
+} finally {
+submitButton.disabled = false;
+submitButton.textContent = "Create my account";
+}
+});
+
+// ==========================================
+// LOG IN
+// ==========================================
+
+$("loginForm").addEventListener("submit", async event => {
+event.preventDefault();
+
+const email = $("loginEmail").value.trim();
+const password = $("loginPassword").value;
+
+showMessage("loginMsg", "Logging in...");
+
+try {
+const { data, error } = await db.auth.signInWithPassword({
+email,
+password
+});
+
+if (error) throw error;
+
+currentUser = data.user;
+
+await loadDashboard();
+
+} catch (error) {
+showMessage(
+"loginMsg",
+error.message || "Login failed.",
+"error"
+);
+}
+});
+
+// ==========================================
+// PROFILE
+// ==========================================
+
+async function loadProfile() {
+const { data, error } = await db
+.from("profiles")
 .select("*")
 .eq("id", currentUser.id)
 .maybeSingle();
 
-if (error) {
-setMsg("entryMsg", "Profile load error: " + error.message, "error");
-return;
+if (error) throw error;
+
+if (data) {
+currentProfile = data;
+} else {
+const metadata = currentUser.user_metadata || {};
+
+currentProfile = {
+id: currentUser.id,
+age: metadata.age || null,
+gender: metadata.gender || "",
+gender_other: metadata.gender_other || "",
+conditions: metadata.conditions || []
+};
+
+await saveProfile(currentProfile);
 }
+
+return currentProfile;
+}
+
+async function saveProfile(profile) {
+const record = {
+id: currentUser.id,
+age: profile.age,
+gender: profile.gender || "",
+gender_other: profile.gender_other || "",
+conditions: profile.conditions || []
+};
+
+const { data, error } = await db
+.from("profiles")
+.upsert(record, { onConflict: "id" })
+.select()
+.single();
+
+if (error) throw error;
 
 currentProfile = data;
+return data;
+}
 
-if (!currentProfile) {
-setMsg("entryMsg", "Your profile is missing. Please contact the app administrator.", "error");
+// ==========================================
+// LOAD DASHBOARD
+// ==========================================
+
+async function loadDashboard() {
+try {
+if (!currentUser) return;
+
+await loadProfile();
+
+hide($("authView"));
+show($("dashboardView"));
+show($("logoutBtn"));
+
+$("connectionStatus").textContent = "Signed in";
+
+const name = currentUser.email.split("@")[0];
+
+$("greeting").textContent = `Welcome, ${name}`;
+
+updateConditionDisplay();
+updatePeriodDisplay();
+updateProfileSummary();
+updateLearningPage();
+
+$("painDate").value = today();
+$("symptomDate").value = today();
+
+await loadEntries();
+
+navigateTo("homePage");
+
+} catch (error) {
+console.error(error);
+alert(
+"We could not load your profile. Please check your Supabase tables and permissions."
+);
+}
+}
+
+// ==========================================
+// CONDITIONS DISPLAY
+// ==========================================
+
+function updateConditionDisplay() {
+const container = $("conditionTags");
+container.innerHTML = "";
+
+const conditions = currentProfile?.conditions || [];
+
+if (!conditions.length) {
+container.innerHTML =
+'<span class="muted">No conditions selected yet.</span>';
 return;
 }
 
-renderProfile();
+conditions.forEach(condition => {
+const tag = document.createElement("span");
+tag.className = "tag";
+tag.textContent = condition;
+container.appendChild(tag);
+});
 }
 
-function renderProfile() {
-if (!currentProfile) return;
+// ==========================================
+// PAGE NAVIGATION
+// ==========================================
 
-$("greeting").textContent = "Welcome to HearWell";
+function navigateTo(pageId) {
+document.querySelectorAll(".page-section").forEach(section => {
+hide(section);
+});
 
-const c = currentProfile.conditions || [];
+show($(pageId));
+currentPage = pageId;
 
-$("profileSummary").innerHTML = `
-<p><strong>Age:</strong> ${escapeHtml(currentProfile.age ?? "Not set")}</p>
-<p><strong>Gender:</strong> ${escapeHtml(currentProfile.gender || "Not specified")}
-${currentProfile.gender_other ? " — " + escapeHtml(currentProfile.gender_other) : ""}</p>
-<p><strong>Conditions:</strong></p>
-<div class="tag-list">
-${c.length
-? c.map(x => `<span class="tag">${escapeHtml(x)}</span>`).join("")
-: "<span class='muted'>No conditions selected</span>"}
-</div>`;
+document.querySelectorAll(".nav-item").forEach(button => {
+button.classList.toggle(
+"active",
+button.dataset.page === pageId
+);
+});
+
+window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
-async function fetchEntries() {
-const { data, error } = await db.from("entries")
+document.querySelectorAll("[data-page]").forEach(button => {
+button.addEventListener("click", () => {
+navigateTo(button.dataset.page);
+});
+});
+
+$("overviewBtn").addEventListener("click", () => {
+navigateTo("painPage");
+});
+
+$("premiumBtn").addEventListener("click", () => {
+navigateTo("premiumPage");
+});
+
+$("premiumBtnLearn").addEventListener("click", () => {
+navigateTo("premiumPage");
+});
+
+// ==========================================
+// PAIN TRACKING
+// ==========================================
+
+$("painLevel").addEventListener("input", () => {
+$("painLabel").textContent =
+`${$("painLevel").value} / 10`;
+});
+
+$("painForm").addEventListener("submit", async event => {
+event.preventDefault();
+
+if (!currentUser) return;
+
+try {
+const location = $("painLocation").value.trim();
+const description = $("painDescription").value.trim();
+
+const { error } = await db.from("entries").insert({
+user_id: currentUser.id,
+entry_date: $("painDate").value,
+pain_level: Number($("painLevel").value),
+energy_level: null,
+symptoms: description,
+medications: "",
+notes: location
+? `Pain location: ${location}`
+: ""
+});
+
+if (error) throw error;
+
+showMessage(
+"painMsg",
+"Your pain entry has been saved.",
+"success"
+);
+
+$("painForm").reset();
+$("painDate").value = today();
+$("painLabel").textContent = "0 / 10";
+
+await loadEntries();
+
+} catch (error) {
+console.error(error);
+
+showMessage(
+"painMsg",
+error.message || "Could not save your entry.",
+"error"
+);
+}
+});
+
+// ==========================================
+// SYMPTOM TRACKING
+// ==========================================
+
+$("energyLevel").addEventListener("input", () => {
+$("energyLabel").textContent =
+`${$("energyLevel").value} / 10`;
+});
+
+$("symptomForm").addEventListener("submit", async event => {
+event.preventDefault();
+
+if (!currentUser) return;
+
+try {
+const { error } = await db.from("entries").insert({
+user_id: currentUser.id,
+entry_date: $("symptomDate").value,
+pain_level: null,
+energy_level: Number($("energyLevel").value),
+symptoms: $("symptoms").value.trim(),
+medications: $("medications").value.trim(),
+notes: $("notes").value.trim()
+});
+
+if (error) throw error;
+
+showMessage(
+"symptomMsg",
+"Your symptom entry has been saved.",
+"success"
+);
+
+$("symptomForm").reset();
+$("symptomDate").value = today();
+$("energyLevel").value = 5;
+$("energyLabel").textContent = "5 / 10";
+
+await loadEntries();
+
+} catch (error) {
+console.error(error);
+
+showMessage(
+"symptomMsg",
+error.message || "Could not save your entry.",
+"error"
+);
+}
+});
+
+// ==========================================
+// CALENDAR / HISTORY
+// ==========================================
+
+async function loadEntries() {
+if (!currentUser) return;
+
+const container = $("entriesList");
+
+container.innerHTML =
+'<p class="muted">Loading your entries...</p>';
+
+try {
+const { data, error } = await db
+.from("entries")
 .select("*")
 .eq("user_id", currentUser.id)
 .order("entry_date", { ascending: false })
 .limit(100);
 
-if (error) {
-$("entriesList").innerHTML =
-`<p class="form-message error">${escapeHtml(error.message)}</p>`;
+if (error) throw error;
+
+if (!data || data.length === 0) {
+container.innerHTML =
+'<p class="muted">No entries yet. Your saved check-ins will appear here.</p>';
 return;
 }
 
-currentEntries = data || [];
-renderEntries();
+container.innerHTML = "";
+
+data.forEach(entry => {
+const card = document.createElement("article");
+card.className = "entry-card";
+
+const isPain = entry.pain_level !== null &&
+entry.pain_level !== undefined;
+
+const title = isPain ? "Pain entry" : "Symptom entry";
+
+let details = "";
+
+if (isPain) {
+details += `<p><strong>Pain level:</strong> ${escapeHTML(entry.pain_level)}/10</p>`;
+} else {
+details += `<p><strong>Energy level:</strong> ${escapeHTML(entry.energy_level ?? "Not recorded")}/10</p>`;
 }
 
-function renderEntries() {
-if (!currentEntries.length) {
-$("entriesList").innerHTML =
-"<p class='muted'>No check-ins yet. Your first check-in can start here.</p>";
-return;
+if (entry.symptoms) {
+details += `<p><strong>${isPain ? "Description" : "Symptoms"}:</strong> ${escapeHTML(entry.symptoms)}</p>`;
 }
 
-$("entriesList").innerHTML = currentEntries.map(e => `
-<article class="entry-card">
-<h3>${escapeHtml(e.entry_date)} · Pain ${escapeHtml(e.pain_level)}/10 · Energy ${escapeHtml(e.energy_level)}/10</h3>
-${e.symptoms ? `<p><strong>Symptoms:</strong> ${escapeHtml(e.symptoms)}</p>` : ""}
-${e.medications ? `<p><strong>Medication/treatment notes:</strong> ${escapeHtml(e.medications)}</p>` : ""}
-${e.notes ? `<p><strong>Notes:</strong> ${escapeHtml(e.notes)}</p>` : ""}
-</article>
-`).join("");
+if (entry.medications) {
+details += `<p><strong>Medication notes:</strong> ${escapeHTML(entry.medications)}</p>`;
 }
 
-$("entryForm").addEventListener("submit", async e => {
-e.preventDefault();
-
-if (!db || !currentUser) return;
-
-const record = {
-user_id: currentUser.id,
-entry_date: $("entryDate").value,
-pain_level: Number($("painLevel").value),
-energy_level: Number($("energyLevel").value),
-symptoms: $("symptoms").value.trim() || null,
-medications: $("medications").value.trim() || null,
-notes: $("notes").value.trim() || null
-};
-
-const { error } = await db.from("entries").insert(record);
-
-if (error) {
-setMsg("entryMsg", "Could not save: " + error.message, "error");
-return;
+if (entry.notes) {
+details += `<p><strong>Other notes:</strong> ${escapeHTML(entry.notes)}</p>`;
 }
 
-setMsg("entryMsg", "Check-in saved.", "success");
+card.innerHTML = `
+<h3>${title}</h3>
+<p class="muted">${escapeHTML(entry.entry_date)}</p>
+${details}
+`;
 
-$("symptoms").value = "";
-$("medications").value = "";
-$("notes").value = "";
-
-await fetchEntries();
+container.appendChild(card);
 });
 
-$("refreshBtn").onclick = fetchEntries;
+} catch (error) {
+console.error(error);
 
-$("exportBtn").onclick = () => {
-if (!currentEntries.length) {
-setMsg("entryMsg", "There are no check-ins to export yet.");
-return;
+container.innerHTML =
+'<p class="form-message error">Unable to load entries. Check your database permissions.</p>';
+}
 }
 
-const payload = {
-exported_at: new Date().toISOString(),
-profile: {
-age: currentProfile.age,
-gender: currentProfile.gender,
-gender_other: currentProfile.gender_other,
-conditions: currentProfile.conditions
-},
-entries: currentEntries
+$("refreshBtn").addEventListener("click", loadEntries);
+
+// ==========================================
+// EXPORT HEALTH DATA
+// ==========================================
+
+$("exportBtn").addEventListener("click", async () => {
+try {
+const { data, error } = await db
+.from("entries")
+.select("*")
+.eq("user_id", currentUser.id)
+.order("entry_date", { ascending: false });
+
+if (error) throw error;
+
+const exportData = {
+exportedAt: new Date().toISOString(),
+profile: currentProfile,
+entries: data
 };
 
 const blob = new Blob(
-[JSON.stringify(payload, null, 2)],
+[JSON.stringify(exportData, null, 2)],
 { type: "application/json" }
 );
 
 const url = URL.createObjectURL(blob);
-const a = document.createElement("a");
+const link = document.createElement("a");
 
-a.href = url;
-a.download = "hearwell-export.json";
-a.click();
+link.href = url;
+link.download = "hearwell-my-health-data.json";
+link.click();
 
 URL.revokeObjectURL(url);
+
+} catch (error) {
+alert("Unable to export your information: " + error.message);
+}
+});
+
+// ==========================================
+// PREMIUM INFORMATION
+// ==========================================
+
+function updateLearningPage() {
+const container = $("learnConditions");
+container.innerHTML = "";
+
+const conditions = currentProfile?.conditions || [];
+
+if (!conditions.length) {
+container.innerHTML = `
+<div class="panel">
+<h3>Choose your conditions</h3>
+<p class="muted">Add conditions in your profile to see related educational information here.</p>
+</div>
+`;
+return;
+}
+
+conditions.forEach(condition => {
+const information =
+conditionInformation[condition] ||
+"HearWell does not yet have a verified educational guide for this condition. More information will be added after medical review.";
+
+const card = document.createElement("article");
+card.className = "learn-condition";
+
+card.innerHTML = `
+<h3>${escapeHTML(condition)}</h3>
+<p>${escapeHTML(information)}</p>
+<p class="small-note">General educational information, not medical advice.</p>
+`;
+
+container.appendChild(card);
+});
+}
+
+// ==========================================
+// PERIOD TRACKER SETTINGS
+// ==========================================
+
+function periodStorageKey() {
+return currentUser
+? `hearwell_period_${currentUser.id}`
+: "";
+}
+
+function updatePeriodDisplay() {
+const enabled = localStorage.getItem(periodStorageKey()) === "true";
+
+$("periodToggle").checked = enabled;
+
+if (enabled) {
+show($("periodCard"));
+} else {
+hide($("periodCard"));
+}
+}
+
+$("saveSettingsBtn").addEventListener("click", () => {
+if (!currentUser) return;
+
+localStorage.setItem(
+periodStorageKey(),
+String($("periodToggle").checked)
+);
+
+updatePeriodDisplay();
+
+showMessage(
+"settingsMsg",
+"Your settings have been saved.",
+"success"
+);
+});
+
+// ==========================================
+// PROFILE EDITING
+// ==========================================
+
+function openProfileEditor() {
+if (!currentProfile) return;
+
+$("profileAge").value = currentProfile.age || "";
+$("profileGender").value = currentProfile.gender || "";
+$("profileGenderOther").value =
+currentProfile.gender_other || "";
+
+const conditions = currentProfile.conditions || [];
+
+setConditionCheckboxes("editCondition", conditions);
+
+const known = [
+...autoimmuneConditions,
+...chronicConditions
+];
+
+$("editCustomConditions").value = conditions
+.filter(condition => !known.includes(condition))
+.join(", ");
+
+show($("profileModal"));
+}
+
+$("profileBtn").addEventListener("click", openProfileEditor);
+$("profileBtn2").addEventListener("click", openProfileEditor);
+$("editConditionsBtn").addEventListener("click", openProfileEditor);
+
+$("closeProfile").addEventListener("click", () => {
+hide($("profileModal"));
+});
+
+$("saveProfileBtn").addEventListener("click", async () => {
+const age = Number($("profileAge").value);
+
+if (!Number.isInteger(age) || age < 13 || age > 120) {
+showMessage(
+"profileMsg",
+"Please enter a valid age of 13 or older.",
+"error"
+);
+return;
+}
+
+try {
+const conditions = getAllSelectedConditions(
+"editCondition",
+"editCustomConditions"
+);
+
+await saveProfile({
+age,
+gender: $("profileGender").value,
+gender_other: $("profileGenderOther").value.trim(),
+conditions
+});
+
+updateConditionDisplay();
+updateLearningPage();
+updateProfileSummary();
+
+hide($("profileModal"));
+
+} catch (error) {
+showMessage(
+"profileMsg",
+error.message || "Unable to save profile.",
+"error"
+);
+}
+});
+
+function updateProfileSummary() {
+if (!currentProfile) return;
+
+$("profileSummary").innerHTML = `
+<p><strong>Age:</strong> ${escapeHTML(currentProfile.age || "Not provided")}</p>
+<p><strong>Gender:</strong> ${escapeHTML(currentProfile.gender || "Not provided")}</p>
+<p><strong>Conditions:</strong> ${escapeHTML((currentProfile.conditions || []).join(", ") || "None selected")}</p>
+`;
+}
+
+// ==========================================
+// PRIVACY POLICY AND TERMS
+// ==========================================
+
+const legalContent = {
+privacy: `
+<h3>HearWell Privacy Policy — Draft</h3>
+<p><strong>Last updated:</strong> December 2026</p>
+
+<p>HearWell is a health awareness and personal tracking application. This draft describes intended data practices and must be reviewed and finalized before public launch.</p>
+
+<h3>Information collected</h3>
+<ul>
+<li>Email address and account authentication information.</li>
+<li>Age and optional gender information.</li>
+<li>Chronic conditions selected by the user.</li>
+<li>Pain, symptoms, energy levels, and personal notes.</li>
+</ul>
+
+<h3>How information is used</h3>
+<p>Information is intended to support account access, personal tracking, calendar history, and educational features.</p>
+
+<h3>Storage</h3>
+<p>HearWell uses Supabase for account authentication and database storage. Database access must be protected by correctly configured Row Level Security policies.</p>
+
+<h3>Health information</h3>
+<p>Health information is sensitive. Do not enter information you do not want stored in your account. HearWell is not a medical provider and does not provide emergency monitoring.</p>
+
+<h3>Sharing</h3>
+<p>HearWell does not intend to sell personal health information. Any third-party services, analytics, processors, or disclosures must be accurately identified in the final policy before launch.</p>
+
+<h3>Your choices</h3>
+<p>Users should be able to access and export their information and request deletion. Full account deletion must be supported by a secure server-side process.</p>
+
+<h3>Children and age requirements</h3>
+<p>This version only permits accounts for users aged 13 or older. Accounts for children under 13 require a verified parent or guardian consent system that is not yet implemented.</p>
+
+<h3>Contact</h3>
+<p>A real HearWell privacy contact address must be added before public launch.</p>
+`,
+
+terms: `
+<h3>HearWell Terms of Use and Medical Disclaimer — Draft</h3>
+
+<p>By using HearWell, you agree to use it as a personal health tracking and educational tool.</p>
+
+<h3>Not medical advice</h3>
+<p>HearWell does not diagnose, treat, cure, or prevent medical conditions. Information in the application is for general education only.</p>
+
+<h3>Healthcare professionals</h3>
+<p>Always consult a qualified healthcare professional about symptoms, diagnoses, medications, and treatment decisions.</p>
+
+<h3>Emergencies</h3>
+<p>HearWell is not monitored by medical professionals and is not an emergency service. Contact emergency services when necessary.</p>
+
+<h3>Account responsibility</h3>
+<p>Keep your login credentials private. Do not share your account with other people.</p>
+
+<h3>Premium</h3>
+<p>The planned Premium service costs $2.99 per month. Subscription payments are not active in this version. Features and billing terms must be finalized before subscriptions are offered.</p>
+
+<h3>Privacy</h3>
+<p>Your use of HearWell is also subject to its Privacy Policy.</p>
+
+<p>These draft terms require legal review before public release.</p>
+`
 };
 
-$("deleteAccountBtn").onclick = () => {
-$("confirmModal").classList.remove("hidden");
-$("deleteMsg").textContent = "";
-};
+function openLegal(type) {
+const isPrivacy = type === "privacy";
 
-$("cancelDelete").onclick = () => closeModal("confirmModal");
+$("legalTitle").textContent = isPrivacy
+? "Privacy Policy"
+: "Terms & Medical Disclaimer";
 
-$("confirmDelete").onclick = async () => {
-if (!db || !currentUser) return;
+$("legalContent").innerHTML =
+legalContent[type] || "";
 
-$("confirmDelete").disabled = true;
-setMsg("deleteMsg", "Requesting deletion…");
+show($("legalModal"));
+}
 
-const p = await db.from("profiles")
-.delete()
-.eq("id", currentUser.id);
+document.querySelectorAll("[data-legal]").forEach(button => {
+button.addEventListener("click", () => {
+openLegal(button.dataset.legal);
+});
+});
 
-const e = await db.from("entries")
+$("closeLegal").addEventListener("click", () => {
+hide($("legalModal"));
+});
+
+$("legalDone").addEventListener("click", () => {
+hide($("legalModal"));
+});
+
+// ==========================================
+// DELETE TRACKER DATA
+// ==========================================
+
+$("deleteAccountBtn").addEventListener("click", () => {
+show($("confirmModal"));
+});
+
+$("cancelDelete").addEventListener("click", () => {
+hide($("confirmModal"));
+});
+
+$("confirmDelete").addEventListener("click", async () => {
+try {
+const { error } = await db
+.from("entries")
 .delete()
 .eq("user_id", currentUser.id);
 
-if (p.error || e.error) {
-setMsg(
-"deleteMsg",
-"Data deletion failed. Do not assume your records were deleted. Please contact the app operator. " +
-(p.error?.message || e.error?.message),
-"error"
-);
+if (error) throw error;
 
-$("confirmDelete").disabled = false;
-return;
-}
-
-setMsg(
+showMessage(
 "deleteMsg",
-"Your tracker records were deleted. For security, account deletion must be completed through a trusted server-side process or the Supabase account management flow. Please contact the app operator.",
+"Tracker entries deleted. Your login account is still active.",
 "success"
 );
 
-$("confirmDelete").disabled = false;
-};
+await loadEntries();
 
-async function handleSignup(ev) {
-ev.preventDefault();
-setMsg("signupMsg", "");
-
-if (!db) {
-setMsg("signupMsg", "Supabase is not configured. Add your project URL and publishable/anon key in first.js.", "error");
-return;
+} catch (error) {
+showMessage(
+"deleteMsg",
+error.message || "Unable to delete entries.",
+"error"
+);
 }
-
-if (!$("privacyConsent").checked || !$("termsConsent").checked) {
-setMsg("signupMsg", "Please read and accept both policy checkboxes.", "error");
-return;
-}
-
-const age = Number($("signupAge").value);
-
-if (age < 13 || age > 120) {
-setMsg("signupMsg", "Please enter a valid age.", "error");
-return;
-}
-
-const conditions = allConditions();
-const email = $("signupEmail").value.trim();
-const password = $("signupPassword").value;
-
-const { data, error } = await db.auth.signUp({ email, password });
-
-if (error) {
-setMsg("signupMsg", error.message, "error");
-return;
-}
-
-if (!data.user) {
-setMsg("signupMsg", "Signup did not return a user. Try again.", "error");
-return;
-}
-
-const profile = {
-id: data.user.id,
-age,
-gender: $("signupGender").value || null,
-gender_other: $("genderOther").value.trim() || null,
-conditions
-};
-
-const { error: profileError } = await db.from("profiles").upsert(profile);
-
-if (profileError) {
-setMsg("signupMsg", "Account was created, but profile setup failed: " + profileError.message + " Contact the app operator before continuing.", "error");
-return;
-}
-
-if (data.session) {
-currentUser = data.user;
-await initializeDashboard();
-setMsg("signupMsg", "Account created.", "success");
-} else {
-setMsg("signupMsg", "Account created. Check your email to confirm your account, then log in.", "success");
-}
-}
-
-$("signupForm").addEventListener("submit", handleSignup);
-
-$("loginForm").addEventListener("submit", async ev => {
-ev.preventDefault();
-setMsg("loginMsg", "");
-
-if (!db) {
-setMsg("loginMsg", "Supabase is not configured. Add your project URL and key in first.js.", "error");
-return;
-}
-
-const { data, error } = await db.auth.signInWithPassword({
-email: $("loginEmail").value.trim(),
-password: $("loginPassword").value
 });
 
+// ==========================================
+// LOG OUT
+// ==========================================
+
+async function logout() {
+const { error } = await db.auth.signOut();
+
 if (error) {
-setMsg("loginMsg", error.message, "error");
+alert(error.message);
 return;
 }
-
-currentUser = data.user;
-await initializeDashboard();
-});
-
-async function initializeDashboard() {
-activeView(true);
-$("connectionStatus").textContent = "Connected";
-await fetchProfile();
-await fetchEntries();
-}
-
-$("logoutBtn").onclick = async () => {
-if (db) await db.auth.signOut();
 
 currentUser = null;
 currentProfile = null;
-currentEntries = [];
 
-activeView(false);
+hide($("dashboardView"));
+hide($("logoutBtn"));
+show($("authView"));
+
 $("connectionStatus").textContent = "Not signed in";
-};
-
-if (db) {
-db.auth.onAuthStateChange((_event, session) => {
-if (session?.user) {
-currentUser = session.user;
-initializeDashboard();
-} else if (!currentUser) {
-activeView(false);
 }
-});
 
-db.auth.getSession().then(({ data }) => {
-if (data.session?.user) {
+$("logoutBtn").addEventListener("click", logout);
+
+// ==========================================
+// AUTHENTICATION SESSION
+// ==========================================
+
+async function initializeApp() {
+initializeConditionOptions();
+
+$("painDate").value = today();
+$("symptomDate").value = today();
+
+try {
+const { data, error } = await db.auth.getSession();
+
+if (error) throw error;
+
+if (data.session) {
 currentUser = data.session.user;
-initializeDashboard();
-} else {
-activeView(false);
+await loadDashboard();
+}
+
+} catch (error) {
+console.error("HearWell initialization:", error);
+}
+
+db.auth.onAuthStateChange((event, session) => {
+if (event === "SIGNED_OUT") {
+currentUser = null;
+currentProfile = null;
+hide($("dashboardView"));
+show($("authView"));
+hide($("logoutBtn"));
+$("connectionStatus").textContent = "Not signed in";
 }
 });
-} else {
-$("connectionStatus").textContent = "Demo setup needed";
-setMsg("loginMsg", "Add Supabase credentials in first.js to enable sign-in.");
 }
+
+initializeApp();
+
+// ==========================================
+// END OF HEARWELL JAVASCRIPT
+// ==========================================
+
