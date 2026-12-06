@@ -3,8 +3,8 @@
 // ==========================================
 
 // KEEP YOUR EXISTING SUPABASE CREDENTIALS
-const SUPABASE_URL = "YOUR_EXISTING_SUPABASE_URL";
-const SUPABASE_ANON_KEY = "YOUR_EXISTING_SUPABASE_PUBLISHABLE_KEY";
+const SUPABASE_URL = "https://snuktfammdnferqkjlcb.supabase.co/rest/v1/";
+const SUPABASE_ANON_KEY = "sb_publishable_86VQ64PGjQQwOBFuqk8F7Q_-JuzxVCF";
 
 const { createClient } = supabase;
 
