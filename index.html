@@ -4,18 +4,23 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#f5f9fc">
-<meta name="description" content="HearWell is a gentle space to track symptoms, pain, and daily health experiences.">
+<meta name="description" content="HearWell is a gentle space to track symptoms, pain, appointments, and daily health experiences.">
 <title>HearWell — Get to know your health</title>
+
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="first.css">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
+
 <body>
 <div class="app-shell">
+
 <header class="topbar">
-<a class="brand" href="#" aria-label="HearWell home"><span class="logo">≈</span><span>HearWell</span></a>
+<a class="brand" href="#" aria-label="HearWell home">
+<span class="logo">≈</span><span>HearWell</span>
+</a>
 <div class="topbar-right">
 <span id="connectionStatus" class="status">Not signed in</span>
 <button id="logoutBtn" class="ghost hidden" type="button">Sign out</button>
@@ -23,12 +28,14 @@
 </header>
 
 <main>
+
+<!-- AUTHENTICATION -->
 <section id="authView" class="auth-card">
 <div class="welcome">
 <div class="logo large">≈</div>
-<p class="eyebrow">A simple health awareness experience</p>
+<p class="eyebrow">A SIMPLE HEALTH AWARENESS EXPERIENCE</p>
 <h1>Get to know your health.</h1>
-<p class="muted">A gentle space to keep track of symptoms, patterns, and daily experiences.</p>
+<p class="muted">A gentle space to keep track of symptoms, patterns, appointments, and daily experiences.</p>
 </div>
 
 <div class="auth-tabs">
@@ -54,11 +61,10 @@
 <label>Password <span class="hint">(at least 8 characters)</span>
 <input type="password" id="signupPassword" autocomplete="new-password" minlength="8" required>
 </label>
-
 <label>How old are you?
 <input type="number" id="signupAge" min="13" max="120" inputmode="numeric" placeholder="Age" required>
 </label>
-<p id="ageHelp" class="small-note">HearWell accounts are currently available to people age 13 and older.</p>
+<p class="small-note">HearWell accounts are currently available to people age 13 and older.</p>
 
 <label>Gender <span class="hint">(optional)</span>
 <select id="signupGender">
@@ -71,7 +77,7 @@
 </select>
 </label>
 
-<label>Gender identity, if you'd like to specify <span class="hint">(optional)</span>
+<label>Gender identity, if you'd like to specify
 <input id="genderOther" type="text" maxlength="60" placeholder="Optional">
 </label>
 
@@ -89,12 +95,6 @@
 <input id="customConditions" placeholder="Separate multiple with commas" maxlength="300">
 </label>
 </fieldset>
-
-<div id="parentManagedNotice" class="parent-notice hidden">
-<h3>Parent/guardian-managed accounts</h3>
-<p>For children under 13, a parent or legal guardian must complete a separate verified consent process before an account can be created.</p>
-<p><strong>This version of HearWell does not yet have that verification process.</strong> Under-13 accounts cannot be created here. Please do not enter a child's information.</p>
-</div>
 
 <div class="consent-box">
 <h3>Before creating your account</h3>
@@ -121,7 +121,9 @@
 </div>
 </section>
 
+<!-- DASHBOARD -->
 <section id="dashboardView" class="hidden">
+
 <div class="dashboard-hero">
 <div class="hero-brand"><span class="logo">≈</span><span>HearWell</span></div>
 <button id="profileBtn" class="profile-icon" type="button" aria-label="My profile">●</button>
@@ -130,9 +132,10 @@
 <div class="greeting">
 <p class="eyebrow">YOUR PERSONAL SPACE</p>
 <h1 id="greeting">Welcome to HearWell</h1>
-<p class="muted">Let's take care of your health today. ♡</p>
+<p class="muted">Your health journey, all in one place. ♡</p>
 </div>
 
+<!-- HOME -->
 <section id="homePage" class="page-section">
 <button class="overview-card" id="overviewBtn" type="button">
 <span class="overview-symbol">♡</span>
@@ -142,38 +145,42 @@
 
 <div class="feature-grid">
 <button class="feature-card" data-page="painPage" type="button">
-<span class="feature-icon">♧</span><strong>Track<br>Pain</strong><span class="chevron">›</span>
+<span class="feature-icon">♧</span>
+<strong>Track Pain</strong>
+<span class="chevron">›</span>
 </button>
 <button class="feature-card" data-page="symptomsPage" type="button">
-<span class="feature-icon">☷</span><strong>Track<br>Symptoms</strong><span class="chevron">›</span>
+<span class="feature-icon">☷</span>
+<strong>Track Symptoms</strong>
+<span class="chevron">›</span>
 </button>
 <button class="feature-card" data-page="calendarPage" type="button">
-<span class="feature-icon">▦</span><strong>Calendar</strong><span class="chevron">›</span>
+<span class="feature-icon">▦</span>
+<strong>Calendar</strong>
+<span class="chevron">›</span>
 </button>
 <button class="feature-card learn-card" data-page="learnPage" type="button">
-<span class="feature-icon">▤</span><strong>Learn About<br>Chronic Illnesses</strong><span class="chevron">›</span>
+<span class="feature-icon">▤</span>
+<strong>Learn About Chronic Illnesses</strong>
+<span class="chevron">›</span>
 </button>
 </div>
 
-<section class="premium-banner">
-<div class="crown">♛</div>
-<div class="premium-copy">
-<h2>Go Premium</h2>
-<p>Get detailed information about your selected chronic illnesses.</p>
-<small>$2.99 / month</small>
-</div>
-<button id="premiumBtn" class="premium-button" type="button">Explore <span>→</span></button>
-</section>
-
 <section id="periodCard" class="period-card hidden">
-<span class="period-icon">♧</span>
-<div><h3>Period Tracker</h3><p>Track your cycle and related symptoms.</p></div>
+<span class="period-icon">♡</span>
+<div>
+<h3>Period Tracker</h3>
+<p>Track your cycle and related symptoms.</p>
+</div>
 <button type="button" data-page="periodPage" class="secondary">Open →</button>
 </section>
 
 <section class="panel compact-panel">
 <div class="panel-heading">
-<div><p class="eyebrow">YOUR HEALTH PROFILE</p><h2>Conditions you're tracking</h2></div>
+<div>
+<p class="eyebrow">YOUR HEALTH PROFILE</p>
+<h2>Conditions you're tracking</h2>
+</div>
 <button id="editConditionsBtn" class="inline-link" type="button">Edit</button>
 </div>
 <div id="conditionTags" class="tag-list">
@@ -182,65 +189,127 @@
 </section>
 </section>
 
+<!-- PAIN TRACKER -->
 <section id="painPage" class="page-section hidden">
 <div class="page-heading">
 <button class="back-button" data-page="homePage" type="button">‹ Home</button>
 <p class="eyebrow">PAIN TRACKER</p>
-<h1>Track your pain</h1>
-<p class="muted">Record what you notice. Your entries help you review patterns over time.</p>
+<h1>How is your pain?</h1>
+<p class="muted">Keep a record of what you're experiencing.</p>
 </div>
+
 <form id="painForm" class="panel form-stack">
-<label>Date<input id="painDate" type="date" required></label>
-<label>Pain level <span id="painLabel" class="scale-label">0 / 10</span>
+<label>Date
+<input id="painDate" type="date" required>
+</label>
+
+<div class="tracker-question">
+<label for="painLevel">How intense is your pain?</label>
+<div class="range-display"><span>0 — No pain</span><strong id="painLabel">0 / 10</strong><span>10 — Severe</span></div>
 <input id="painLevel" type="range" min="0" max="10" value="0">
-</label>
+</div>
+
 <label>Where are you experiencing pain?
-<input id="painLocation" maxlength="160" placeholder="Optional">
+<input id="painLocation" maxlength="160" placeholder="Example: lower back, head, joints">
 </label>
+
 <label>What does it feel like?
-<textarea id="painDescription" rows="3" maxlength="1500" placeholder="Describe it in your own words"></textarea>
+<textarea id="painDescription" rows="4" maxlength="1500" placeholder="Describe the pain in your own words..."></textarea>
 </label>
+
+<label>What were you doing when it started? <span class="hint">(optional)</span>
+<input id="painTrigger" maxlength="300" placeholder="Optional">
+</label>
+
 <button class="primary" type="submit">Save pain entry</button>
 <p id="painMsg" class="form-message" aria-live="polite"></p>
 </form>
 </section>
 
+<!-- SYMPTOM TRACKER -->
 <section id="symptomsPage" class="page-section hidden">
 <div class="page-heading">
 <button class="back-button" data-page="homePage" type="button">‹ Home</button>
 <p class="eyebrow">SYMPTOM TRACKER</p>
-<h1>Track your symptoms</h1>
-<p class="muted">Add notes about symptoms and how your day is going.</p>
+<h1>Daily check-in</h1>
+<p class="muted">Record symptoms, energy, and anything else you notice.</p>
 </div>
+
 <form id="symptomForm" class="panel form-stack">
-<label>Date<input id="symptomDate" type="date" required></label>
-<label>Symptoms
-<textarea id="symptoms" rows="4" maxlength="2500" placeholder="What have you noticed?"></textarea>
+<label>Date
+<input id="symptomDate" type="date" required>
 </label>
-<label>Energy level <span id="energyLabel" class="scale-label">5 / 10</span>
+
+<label>What symptoms did you experience?
+<textarea id="symptoms" rows="4" maxlength="2500" placeholder="List or describe your symptoms..."></textarea>
+</label>
+
+<div class="tracker-question">
+<label for="energyLevel">How was your energy?</label>
+<div class="range-display"><span>0 — Very low</span><strong id="energyLabel">5 / 10</strong><span>10 — Very high</span></div>
 <input id="energyLevel" type="range" min="0" max="10" value="5">
-</label>
+</div>
+
 <label>Medication or treatment notes <span class="hint">(optional)</span>
-<textarea id="medications" rows="2" maxlength="1500"></textarea>
+<textarea id="medications" rows="3" maxlength="1500" placeholder="Optional notes..."></textarea>
 </label>
+
 <label>Other notes <span class="hint">(optional)</span>
-<textarea id="notes" rows="3" maxlength="1500"></textarea>
+<textarea id="notes" rows="3" maxlength="1500" placeholder="Anything else you'd like to remember..."></textarea>
 </label>
-<button class="primary" type="submit">Save symptom entry</button>
+
+<button class="primary" type="submit">Save daily check-in</button>
 <p id="symptomMsg" class="form-message" aria-live="polite"></p>
 </form>
 </section>
 
+<!-- CALENDAR -->
 <section id="calendarPage" class="page-section hidden">
 <div class="page-heading">
 <button class="back-button" data-page="homePage" type="button">‹ Home</button>
-<p class="eyebrow">YOUR HISTORY</p>
-<h1>Calendar & check-ins</h1>
-<p class="muted">Review the health notes you've saved.</p>
+<p class="eyebrow">YOUR HEALTH HISTORY</p>
+<h1>Your calendar</h1>
+<p class="muted">Keep track of check-ins and upcoming appointments.</p>
 </div>
+
 <section class="panel">
 <div class="panel-heading">
-<h2>Recent entries</h2>
+<h2>Monthly calendar</h2>
+<div class="button-row">
+<button id="prevMonthBtn" class="secondary" type="button" aria-label="Previous month">‹</button>
+<button id="nextMonthBtn" class="secondary" type="button" aria-label="Next month">›</button>
+</div>
+</div>
+<h3 id="calendarMonthTitle" class="calendar-month-title"></h3>
+<div class="calendar-weekdays">
+<span>Sun</span><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span>
+</div>
+<div id="calendarGrid" class="calendar-grid"></div>
+<div class="calendar-legend">
+<span><i class="legend-dot appointment-dot"></i> Appointment</span>
+<span><i class="legend-dot entry-dot"></i> Health entry</span>
+<span><i class="legend-dot period-dot"></i> Period</span>
+</div>
+<p id="selectedDateLabel" class="muted selected-date-label">Select a date to view its details.</p>
+<div id="selectedDateDetails" class="entries-list"></div>
+</section>
+
+<section class="panel">
+<div class="panel-heading">
+<div>
+<p class="eyebrow">YOUR SCHEDULE</p>
+<h2>Appointments</h2>
+</div>
+<button id="addAppointmentBtn" class="primary" type="button">+ Add</button>
+</div>
+<div id="appointmentsList" class="entries-list">
+<p class="muted">Your appointments will appear here.</p>
+</div>
+</section>
+
+<section class="panel">
+<div class="panel-heading">
+<h2>Recent health entries</h2>
 <button id="refreshBtn" class="secondary" type="button">Refresh</button>
 </div>
 <div id="entriesList" class="entries-list">
@@ -250,6 +319,97 @@
 </section>
 </section>
 
+<!-- APPOINTMENT EDITOR -->
+<section id="appointmentPage" class="page-section hidden">
+<div class="page-heading">
+<button class="back-button" data-page="calendarPage" type="button">‹ Calendar</button>
+<p class="eyebrow">APPOINTMENT PLANNER</p>
+<h1 id="appointmentFormTitle">Add appointment</h1>
+<p class="muted">Keep your healthcare visits organized.</p>
+</div>
+
+<form id="appointmentForm" class="panel form-stack">
+<input type="hidden" id="appointmentId">
+
+<label>Appointment date
+<input id="appointmentDate" type="date" required>
+</label>
+<label>Appointment time <span class="hint">(optional)</span>
+<input id="appointmentTime" type="time">
+</label>
+<label>Doctor or healthcare professional
+<input id="doctorName" maxlength="160" placeholder="Name" required>
+</label>
+<label>Location
+<input id="appointmentLocation" maxlength="250" placeholder="Clinic, hospital, or address">
+</label>
+<label>Reason for appointment
+<textarea id="appointmentReason" rows="3" maxlength="1000" placeholder="What is this appointment for?"></textarea>
+</label>
+<label>Additional notes <span class="hint">(optional)</span>
+<textarea id="appointmentNotes" rows="3" maxlength="1500" placeholder="Questions to ask or things to remember..."></textarea>
+</label>
+
+<button class="primary" type="submit">Save appointment</button>
+<button id="cancelAppointmentBtn" class="secondary" type="button">Cancel</button>
+<p id="appointmentMsg" class="form-message" aria-live="polite"></p>
+</form>
+</section>
+
+<!-- PERIOD TRACKER -->
+<section id="periodPage" class="page-section hidden">
+<div class="page-heading">
+<button class="back-button" data-page="homePage" type="button">‹ Home</button>
+<p class="eyebrow">OPTIONAL TRACKER</p>
+<h1>Period tracker</h1>
+<p class="muted">Privately record period dates and related notes.</p>
+</div>
+
+<section class="panel">
+<div class="panel-heading">
+<div>
+<p class="eyebrow">YOUR CYCLE CALENDAR</p>
+<h2 id="periodMonthTitle"></h2>
+</div>
+<div class="button-row">
+<button id="periodPrevBtn" class="secondary" type="button" aria-label="Previous month">‹</button>
+<button id="periodNextBtn" class="secondary" type="button" aria-label="Next month">›</button>
+</div>
+</div>
+<div class="calendar-weekdays">
+<span>Sun</span><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span>
+</div>
+<div id="periodCalendarGrid" class="calendar-grid period-calendar-grid"></div>
+<p class="small-note">Select a date to record or remove a period day. Predictions are not medical advice and are not shown automatically.</p>
+</section>
+
+<section class="panel form-stack">
+<h2 id="periodSelectedTitle">Record a period day</h2>
+<label>Date
+<input id="periodDate" type="date" required>
+</label>
+<label>Flow <span class="hint">(optional)</span>
+<select id="periodFlow">
+<option value="">Not recorded</option>
+<option value="Light">Light</option>
+<option value="Medium">Medium</option>
+<option value="Heavy">Heavy</option>
+<option value="Spotting">Spotting</option>
+</select>
+</label>
+<label>Symptoms <span class="hint">(optional)</span>
+<textarea id="periodSymptoms" rows="3" maxlength="1000" placeholder="Optional notes about symptoms..."></textarea>
+</label>
+<label>Other notes <span class="hint">(optional)</span>
+<textarea id="periodNotes" rows="3" maxlength="1000" placeholder="Optional"></textarea>
+</label>
+<button id="savePeriodBtn" class="primary" type="button">Save period day</button>
+<button id="removePeriodBtn" class="danger hidden" type="button">Remove this period day</button>
+<p id="periodMsg" class="form-message" aria-live="polite"></p>
+</section>
+</section>
+
+<!-- LEARN -->
 <section id="learnPage" class="page-section hidden">
 <div class="page-heading">
 <button class="back-button" data-page="homePage" type="button">‹ Home</button>
@@ -262,51 +422,16 @@
 <h3>About this information</h3>
 <p>HearWell learning content is educational, not a diagnosis or personal treatment plan. Discuss health questions with a qualified healthcare professional.</p>
 </section>
-<section class="premium-banner premium-learn">
-<div class="crown">♛</div>
-<div class="premium-copy">
-<h2>HearWell Premium</h2>
-<p>Expanded condition guides, terminology, treatment overviews, and questions for appointments.</p>
-<small>$2.99 / month</small>
-</div>
-<button id="premiumBtnLearn" class="premium-button" type="button">Details →</button>
-</section>
 </section>
 
-<section id="premiumPage" class="page-section hidden">
-<div class="page-heading">
-<button class="back-button" data-page="homePage" type="button">‹ Home</button>
-<p class="eyebrow">HEARWELL PREMIUM</p>
-<h1>More knowledge, in one place.</h1>
-<p class="muted">A deeper educational library organized around your selected conditions.</p>
-</div>
-<section class="panel premium-detail">
-<div class="crown large-crown">♛</div>
-<h2>$2.99 / month</h2>
-<p>Planned Premium features include detailed condition guides, common symptoms, body-system explainers, treatment overviews, medical terminology, and questions to discuss with your care team.</p>
-<p class="small-note">Subscriptions are not active in this version. No payment will be taken. A secure billing provider and subscription verification must be connected before Premium is sold.</p>
-</section>
-</section>
-
-<section id="periodPage" class="page-section hidden">
-<div class="page-heading">
-<button class="back-button" data-page="homePage" type="button">‹ Home</button>
-<p class="eyebrow">OPTIONAL FEATURE</p>
-<h1>Period tracker</h1>
-<p class="muted">This feature is optional and can be switched off in Settings.</p>
-</div>
-<section class="panel">
-<p>Period tracking is not enabled by default. Use Settings to control whether this feature appears in your HearWell home screen.</p>
-<button class="secondary" data-page="settingsPage" type="button">Go to Settings</button>
-</section>
-</section>
-
+<!-- SETTINGS -->
 <section id="settingsPage" class="page-section hidden">
 <div class="page-heading">
 <p class="eyebrow">PREFERENCES</p>
 <h1>Settings</h1>
 <p class="muted">Manage your HearWell experience.</p>
 </div>
+
 <section class="panel form-stack">
 <h2>Personalization</h2>
 <label class="toggle-row">
@@ -316,12 +441,14 @@
 <button id="saveSettingsBtn" class="primary" type="button">Save settings</button>
 <p id="settingsMsg" class="form-message" aria-live="polite"></p>
 </section>
+
 <section class="panel form-stack">
 <h2>Account & profile</h2>
 <div id="profileSummary" class="profile-summary"></div>
 <button id="profileBtn2" class="secondary" type="button">Edit profile</button>
-<button id="deleteAccountBtn" class="danger" type="button">Delete account & data</button>
+<button id="deleteAccountBtn" class="danger" type="button">Delete tracker data</button>
 </section>
+
 <section class="panel">
 <h2>Privacy & safety</h2>
 <div class="button-row wrap">
@@ -333,7 +460,7 @@
 
 <nav class="bottom-nav" aria-label="Main navigation">
 <button class="nav-item active" data-page="homePage" type="button"><span>⌂</span>Home</button>
-<button class="nav-item" data-page="calendarPage" type="button"><span>▥</span>Progress</button>
+<button class="nav-item" data-page="calendarPage" type="button"><span>▥</span>Calendar</button>
 <button class="nav-item" data-page="learnPage" type="button"><span>▤</span>Learn</button>
 <button class="nav-item" data-page="settingsPage" type="button"><span>⚙</span>Settings</button>
 </nav>
@@ -347,6 +474,7 @@
 </footer>
 </div>
 
+<!-- LEGAL MODAL -->
 <div id="legalModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="legalTitle">
 <div class="modal-card">
 <button id="closeLegal" class="modal-close" aria-label="Close" type="button">×</button>
@@ -356,6 +484,7 @@
 </div>
 </div>
 
+<!-- PROFILE MODAL -->
 <div id="profileModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="profileTitle">
 <div class="modal-card">
 <button id="closeProfile" class="modal-close" aria-label="Close" type="button">×</button>
@@ -393,10 +522,11 @@
 </div>
 </div>
 
+<!-- DELETE CONFIRMATION -->
 <div id="confirmModal" class="modal hidden" role="dialog" aria-modal="true">
 <div class="modal-card">
-<h2>Delete your account?</h2>
-<p>This will delete your HearWell tracker records if the database permissions allow it. Authentication account deletion requires a trusted server-side process. Do not assume your account is fully deleted until that process is implemented.</p>
+<h2>Delete tracker data?</h2>
+<p>This removes your saved tracker entries, appointments, and period records. It does not delete your login account or profile.</p>
 <div class="button-row">
 <button id="cancelDelete" class="secondary" type="button">Cancel</button>
 <button id="confirmDelete" class="danger" type="button">Delete tracker data</button>
@@ -408,4 +538,3 @@
 <script src="first.js"></script>
 </body>
 </html>
-
